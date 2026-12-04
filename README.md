@@ -24,6 +24,17 @@ cd plugin_packaging
 ./build_plugin.sh
 ```
 
+- `plugin_packaging/install.sh` builds `prshark.sif` from `prSHARK.def` (based on `python:3.11-slim-bookworm`) using `/shared/$USER/.apptainer` and `/local/$USER/apptainer_{tmp,cache}`.
+- `plugin_packaging/execute.sh` runs `apptainer exec --no-home` against `prshark.sif` and optionally binds `PYCOSHARK_DEV` for local `pycoSHARK` debugging.
+- `plugin_packaging/info.json` pre-configures SLURM defaults (`queue: "general"`, `cores_per_job: 1`, `time_limit: "06:00:00"`, `mem: "8G"`).
+
+## Standalone Container
+`prSHARK` can be built standalone from `Containerfile` (based on `python:3.11-slim-bookworm`):
+```bash
+podman build -f Containerfile -t prshark:1.0.3 .
+```
+Pass `--build-arg PYCOSHARK_SPEC="git+https://github.com/<user>/pycoSHARK.git@<ref>"` to override `pycoSHARK` during the build.
+
 ## Execution for smartSHARK
 
 prSHARK tries to link commits, so it would be best if the repository is already collected via vcsSHARK. Otherwise only the project has to exist.
