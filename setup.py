@@ -10,7 +10,7 @@ if not sys.version_info[0] == 3:
 
 setup(
     name="prSHARK",
-    version="1.0.2",
+    version="1.0.3",
     author="Alexander Trautsch",
     author_email="alexander.trautsch@cs.uni-goettingen.de",
     description="Collect data from pull request systems",
@@ -22,7 +22,7 @@ setup(
         "cryptography>=1.3.4",
         "python-dateutil",
         "validate_email",
-        "pycoshark @ git+https://github.com/smartshark/pycoSHARK.git@2.0.1",
+        "pycoshark @ git+https://github.com/smartshark/pycoSHARK.git@2.0.2",
         "mock",
         "deepdiff",
         "pytz",

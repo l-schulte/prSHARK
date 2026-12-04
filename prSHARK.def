@@ -1,0 +1,14 @@
+Bootstrap: docker
+From: python:3.11-slim-bookworm
+
+%files
+    prSHARK /prSHARK/prSHARK
+    setup.py /prSHARK/setup.py
+    smartshark_plugin.py /prSHARK/smartshark_plugin.py
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        && rm -rf /var/lib/apt/lists/*
+
+    pip install --no-cache-dir /prSHARK

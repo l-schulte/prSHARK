@@ -1,10 +1,16 @@
 {
     "name": "prSHARK",
     "author": "Alexander Trautsch",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "plugin_type": "other",
     "linux_libraries": [
     ],
+    "slurm": {
+        "queue": "general",
+        "cores_per_job": 1,
+        "time_limit": "06:00:00",
+        "mem": "8G"
+    },
     "created_collections": [
         {
             "name": "pull_request_system"
