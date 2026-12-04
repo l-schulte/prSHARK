@@ -66,6 +66,9 @@ class Github:
             self._log.debug("Sending request to url: %s (Try: %s)", url, tries)
             resp = requests.get(url, headers=headers, proxies=self.config.get_proxy_dictionary(), auth=auth)
 
+            if resp.status_code == 404:
+                raise requests.HTTPError("404 Not Found for url %s" % url, response=resp)
+
             if resp.status_code != 200:
                 self._log.error(
                     "Problem with getting data via url %s. Code: %s, Error: %s", url, resp.status_code, resp.text
@@ -166,16 +169,26 @@ class Github:
             login = "invalid-email-address"
             email = "null"
         else:
-            raw_user = self._send_request(user_url)
-            name = raw_user["name"]
-            login = raw_user["login"]
-
-            if name is None:
-                name = raw_user["login"]
-
-            email = raw_user["email"]
-            if email is None:
+            try:
+                raw_user = self._send_request(user_url)
+            except requests.HTTPError as e:
+                if e.response is None or e.response.status_code != 404:
+                    raise
+                # deleted or suspended accounts (e.g. the GitHub Copilot bot) return a 404.
+                # We still need a person, so we derive it from the url and prefix the name.
+                login = user_url.rstrip("/").split("/")[-1]
+                name = "deleted_%s" % login
                 email = "null"
+            else:
+                name = raw_user["name"]
+                login = raw_user["login"]
+
+                if name is None:
+                    name = raw_user["login"]
+
+                email = raw_user["email"]
+                if email is None:
+                    email = "null"
 
         people_id = People.objects(name=name, email=email).upsert_one(name=name, email=email, username=login).id
         self._people[user_url] = people_id
